@@ -5,6 +5,7 @@
 #include "Config.h"
 #include "LootMgr.h"
 #include "Item.h"
+#include "WorldSession.h"
 #include <sstream>
 #include <vector>
 #include <list>
@@ -243,6 +244,10 @@ public:
             {
                 Player *plr = kv.second;
                 if (!plr || !plr->IsInWorld() || plr->IsGameMaster())
+                    continue;
+                // Playerbots (random bots and altbots) have headless sessions: skip them before the
+                // grid scan, so their own fishing AI is left alone and 2000 bots cost nothing per tick.
+                if (!plr->GetSession() || plr->GetSession()->IsHeadless())
                     continue;
                 TryAutoFish(plr);
             }
